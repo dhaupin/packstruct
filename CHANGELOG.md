@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-11-29
+
 ### Fixed: `lint --deep` probes in the host tree, not the caller's cwd (#120)
 
 The deep probe imports each pack entry in a child process, and that child
