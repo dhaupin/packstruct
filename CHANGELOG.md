@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed: `lint --deep` probes in the host tree, not the caller's cwd (#120)
+
+The deep probe imports each pack entry in a child process, and that child
+inherited the linter's cwd. A pack entry is host code and resolves host paths
+relative to its own repo, so six vant packs that call `resolve('lib/...')` at
+module scope false-failed with `entry-import` when the tree was linted from
+anywhere but its own root - and passed from inside it. Same tree, opposite
+verdict, which made a cross-repo census lie.
+
+The probe now runs in the host root: the parent of the linted `packs/`, the
+same root `resolvePacksRoot` discovers. `test/deep-probe-cwd.test.mjs` holds it
+in both directions, and a third case proves a genuinely broken entry still
+refuses - so the fix cannot be "stop probing".
+
 ### Fixed: the npm parity gate had no teeth (it passed with the link deleted)
 
 The gate claimed to prove every surface advertises the package on npm, but it
