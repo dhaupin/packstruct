@@ -309,11 +309,18 @@ try {
 // pipe-EOF that an orphaned grandchild spawned by the entry can hold
 // forever, and an output-flooding entry hits the 1MB cap (an honest
 // entry-import refusal), not a scratch-file flood that fills the disk.
-async function childProbe(absPath, timeoutMs = PROBE_TIMEOUT_MS) {
+//
+// `cwd` is the host root (the parent of the linted `packs/`), never the
+// caller's cwd. A pack entry is host code and resolves host paths such as
+// `lib/traveler.js` relative to its own repo; inheriting the caller's cwd
+// made the same tree lint clean from inside the host and false-fail with
+// `entry-import` from anywhere else (packstruct#120).
+async function childProbe(absPath, timeoutMs = PROBE_TIMEOUT_MS, cwd) {
   const fileUrl = pathToFileURL(absPath).href
   const r = await runCapped({
     cmd: process.execPath,
     args: ['--input-type=module', '--no-warnings', '-e', childProbeScript(fileUrl)],
+    cwd,
     timeoutMs,
     maxBuffer: 1024 * 1024,
     killSignal: 'SIGKILL',
@@ -340,7 +347,7 @@ async function childProbe(absPath, timeoutMs = PROBE_TIMEOUT_MS) {
 // in-process (inert data - no code execution needed); code modules are
 // child-probed one by one, same as pack entries. The library's internal
 // shapes stay the host's business.
-async function collectLibraryUnits(ref, timeoutMs) {
+async function collectLibraryUnits(ref, timeoutMs, cwd) {
   const units = []
   if (ref.endsWith('.json')) {
     const obj = JSON.parse(readFileSync(ref, 'utf8'))
@@ -356,7 +363,7 @@ async function collectLibraryUnits(ref, timeoutMs) {
   for (const file of files) {
     let report
     try {
-      report = await childProbe(file, timeoutMs)
+      report = await childProbe(file, timeoutMs, cwd)
     } catch (err) {
       throw new Error(`${file}: ${err.message}`)
     }
@@ -376,6 +383,10 @@ export async function deepLintPacks(dir, opts = {}) {
   const warnings = [...(shallow.warnings ?? [])]
   const localChecked = shallow.localChecked ?? 0
   const publicDir = join(dir, 'public')
+  // The host root every probe runs in: the parent of the linted `packs/`
+  // (the same root resolvePacksRoot discovers). Probes are host code and
+  // resolve host paths relative to it (packstruct#120).
+  const hostRoot = dirname(resolve(dir))
   let libraryIds = 0
   if (!existsSync(publicDir)) {
     return { packsChecked: shallow.packsChecked, localChecked, violations, warnings, modulesProbed: 0, idsCensused: 0, libraryIds }
@@ -392,7 +403,7 @@ export async function deepLintPacks(dir, opts = {}) {
   // namespaced-ids norm, engine side: the #19 44-vs-49 zero-collision claim).
   if (opts.against !== undefined) {
     try {
-      const lib = await collectLibraryUnits(opts.against, timeoutMs)
+      const lib = await collectLibraryUnits(opts.against, timeoutMs, hostRoot)
       for (const { id, at } of lib) {
         if (idSeen.has(id)) continue // the library's own internals: not ours to judge
         idSeen.set(id, { pack: DEEP_LIB_TAG, at: `--against (${at})` })
@@ -428,7 +439,7 @@ export async function deepLintPacks(dir, opts = {}) {
       if (typeof m.entry !== 'string' || !existsSync(join(packDir, m.entry))) continue
       let report
       try {
-        report = await childProbe(resolve(packDir, m.entry), timeoutMs)
+        report = await childProbe(resolve(packDir, m.entry), timeoutMs, hostRoot)
       } catch (err) {
         violations.push(tagLane({ pack: name, norm: 'entry-import', message: `entry "${m.entry}": ${err.message}` }, lane))
         continue
