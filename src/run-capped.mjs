@@ -43,7 +43,7 @@ function makeKill(p, killSignal) {
   }
 }
 
-export function runCapped({ cmd, args = [], shell = false, cwd, timeoutMs = 5000, maxBuffer = 1024 * 1024, killSignal = 'SIGKILL' }) {
+export function runCapped({ cmd, args = [], shell = false, cwd, timeoutMs = 5000, maxBuffer = 1024 * 1024, killSignal = 'SIGKILL', reportFd = false }) {
   return new Promise((resolve) => {
     let done = false
     let total = 0
@@ -52,9 +52,15 @@ export function runCapped({ cmd, args = [], shell = false, cwd, timeoutMs = 5000
     let spawnError = null
     const chunks = []
     const stderrChunks = []
+    // reportFd opens fd 3 as a SEPARATE pipe. A caller whose child runs
+    // third-party code reports on fd 3, so the child's own stdout/stderr cannot
+    // reach the report channel at all - a structural separation, not a marker
+    // the subject can forge (packstruct#126).
+    const reportChunks = []
     // detached on POSIX: the child leads its own process group, which is
     // what makes the negated-pid group kill total (shell forks die too).
-    const p = spawn(cmd, args, { shell, cwd, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] })
+    const stdio = reportFd ? ['ignore', 'pipe', 'pipe', 'pipe'] : ['ignore', 'pipe', 'pipe']
+    const p = spawn(cmd, args, { shell, cwd, detached: process.platform !== 'win32', stdio })
     const killTree = makeKill(p, killSignal)
     const timer = setTimeout(() => {
       timedOut = true
@@ -64,11 +70,12 @@ export function runCapped({ cmd, args = [], shell = false, cwd, timeoutMs = 5000
       if (done) return
       done = true
       clearTimeout(timer)
-      try { p.stdout.destroy(); p.stderr.destroy() } catch { /* already dead */ }
+      try { p.stdout.destroy(); p.stderr.destroy(); if (p.stdio[3]) p.stdio[3].destroy() } catch { /* already dead */ }
       resolve({
         status: p.exitCode,
         signal: p.signalCode,
         stdout: Buffer.concat(chunks).toString('utf8'),
+        report: reportFd ? Buffer.concat(reportChunks).toString('utf8') : null,
         stderr: stderrChunks.join(''),
         capped,
         timedOut,
@@ -95,6 +102,9 @@ export function runCapped({ cmd, args = [], shell = false, cwd, timeoutMs = 5000
     }
     p.stdout.on('data', (d) => absorb(d, chunks))
     p.stderr.on('data', (d) => absorb(d, stderrChunks))
+    // The report channel is capped by the same gate: a child that floods fd 3
+    // is flooding the harness, and the cap admits nothing it did not measure.
+    if (reportFd && p.stdio[3]) p.stdio[3].on('data', (d) => absorb(d, reportChunks))
     p.on('error', (e) => { spawnError = e; finish() })
     p.on('exit', finish)
   })
