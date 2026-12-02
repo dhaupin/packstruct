@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed (2026-12-02)
+
+- **Agent time is a house rule.** `AGENTS.md` carries the maintainer policy near the top: stop when done, stop when stuck, spend budget on understanding, leave the trail. It is prose policy, not a battery check (railyard#125).
+
+### Fixed: `lint --deep` cannot be lied to by the pack it censuses (1.1.4)
+
+Both found by probing a real pack, not by reading the source. Both are the same
+shape: a check that computes a refusal and then does the refused thing anyway.
+
+**An escaping entry was imported anyway (#125).** The deep pass skips the probe
+when shallow already refused the entry:
+
+```js
+if (flagged === 'entry') continue
+```
+
+`flagged` came from a Map keyed by pack that stored **one** norm per pack - the
+last one pushed. `manifestViolations` pushes `entry` early, so any later
+violation (`requires`, `armedByKey`, `armedCoverage`) overwrote it and the entry
+was probed regardless. A pack with `entry: "../../../../outside.mjs"` and a bad
+`requires` printed the escape refusal **and then imported the outside file**:
+`modulesProbed: 1`, ids censused from outside the pack. With the `requires` line
+removed it correctly reported `modulesProbed: 0` - the guard only worked when
+`entry` happened to be the last violation. The map now holds the **set** of
+norms per pack, and the skip tests membership. Skipping is per-entry, not
+per-pack: a pack with an unrelated violation is still probed.
+
+**A pack could forge its own census report (#126).** The probe reported on
+stdout behind a public `PROBE::` marker, read back with `lastIndexOf`. The pack
+runs top-level code in that same process, so a `process.on('exit')` handler
+writing a fake report won: a duplicate id vanished, `idsCensused: 0`,
+`violations: []`, exit 0. The marker is public and `lastIndexOf` takes the last
+hit, so the subject could always outvote the probe.
+
+The report now rides **fd 3**, a pipe only the parent holds
+(`runCapped({ reportFd: true })`). Pack output on stdout/stderr cannot reach it
+at all - the separation is structural, not an unguessable string. A pack that
+writes to fd 3 corrupts the report into unparseable JSON and is refused by name;
+it cannot buy a clean pass, only a loud refusal. An empty report channel is
+still distinguished from a flood and a timeout, so "the probe never ran" is
+never a pass.
+
+New battery leg `test/probe-integrity.test.mjs` (8 legs), mutation-proven three
+ways: reverting the norm set, reverting the marker, and widening the skip to any
+violation each turn it red.
+
 ## [1.1.3] - 2026-11-29
 
 ### Fixed: `lint --deep` probes in the host tree, not the caller's cwd (#120)
@@ -49,7 +95,6 @@ packstruct already linked npm on the docs footer, docs nav, and landing nav. Thi
 ### 2026-11-13 - the release posts were invisible to the SEO pipeline (permalink shape)
 
 Every `docs/discussions/announcing-vX.Y.Z.md` carried a dotted, slashless permalink (`permalink: /discussions/announcing-v1.0.0`). Jekyll reads the `.0` as a file extension, so it emitted the page EXTENSIONLESS on disk; freestruct's page scanner matches only `.html`/`.htm`, so the post was invisible to the entire post-build layer - no sitemap `<loc>`, no og/canonical/JSON-LD - even though it served 200. None of the five posts was in the live sitemap. The trailing-slash form (`permalink: /discussions/announcing-v1.0.0/`) emits `<slug>/index.html` and is seen. All five posts now carry the slash, and the index's stale "staged for the tag" markers on 1.1.0/1.1.1/1.1.2 (all on npm) are corrected to their publish dates. Two biting tests in `tests/post-permalinks.test.cjs` (wired into `npm test`). Ported from eyestruct (the same bug, fixed there first).
-
 
 ## [1.1.2] - 2026-11-13
 

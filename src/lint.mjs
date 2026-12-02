@@ -268,10 +268,27 @@ const DEEP_LIB_TAG = '(host-library)'
 // refusal is instant, and a pack that stalls the exit-code contract is an
 // entry-import violation, not a hint.
 export const PROBE_TIMEOUT_MS = 5000
-const PROBE_MARKER = 'PROBE::'
+// The probe reports on fd 3, NEVER stdout. The pack's own top-level code runs
+// in this same process and can write to stdout, so a marker on stdout was
+// forgeable by the very thing being censused: a `process.on('exit')` handler
+// emitting a fake report hid a duplicate id completely (packstruct#126). fd 3
+// is a pipe only the parent holds, so "the pack's output" and "the probe's
+// report" are separated structurally rather than by an unguessable string.
+const PROBE_REPORT_FD = 3
 
 function childProbeScript(fileUrl) {
   return `
+import { writeSync } from 'node:fs';
+// writeSync may complete partially on a pipe; drain the whole buffer. A failed
+// write is swallowed here and surfaces as an empty report, which the parent
+// refuses by name - never as a silent pass.
+const report = (o) => {
+  const buf = Buffer.from(JSON.stringify(o));
+  let off = 0;
+  try {
+    while (off < buf.length) off += writeSync(${PROBE_REPORT_FD}, buf, off);
+  } catch { /* the parent refuses an empty report */ }
+};
 try {
   const m = await import(${JSON.stringify(fileUrl)});
   const d = m && m.default;
@@ -295,9 +312,9 @@ try {
       }
     }
   }
-  process.stdout.write(${JSON.stringify(PROBE_MARKER)} + JSON.stringify(out));
+  report(out);
 } catch (e) {
-  process.stdout.write(${JSON.stringify(PROBE_MARKER)} + JSON.stringify({ importError: String((e && e.message) || e) }));
+  report({ importError: String((e && e.message) || e) });
 }
 `
 }
@@ -324,20 +341,22 @@ async function childProbe(absPath, timeoutMs = PROBE_TIMEOUT_MS, cwd) {
     timeoutMs,
     maxBuffer: 1024 * 1024,
     killSignal: 'SIGKILL',
+    reportFd: true,
   })
   if (r.spawnError && r.spawnError.code === 'ENOENT') throw new Error(`no node runtime to probe with`)
-  const out = r.stdout
-  const idx = out.lastIndexOf(PROBE_MARKER)
-  if (idx === -1) {
-    if (r.capped) throw new Error(`probe output hit the ${1 << 20}B cap before the probe reported (an entry flooding its own stdout) - a pack that floods the probe is refusing the exit-code contract, and a refusal is instant`)
+  // The report channel is fd 3 and nothing else. Pack output on stdout/stderr
+  // is irrelevant to whether the probe reported - that is the point.
+  const out = r.report ?? ''
+  if (!out.trim()) {
+    if (r.capped) throw new Error(`probe output hit the ${1 << 20}B cap before the probe reported (an entry flooding its own output) - a pack that floods the probe is refusing the exit-code contract, and a refusal is instant`)
     if (r.timedOut) throw new Error(`probe killed after the ${timeoutMs}ms timeout (signal ${r.signal ?? 'SIGKILL'}) - a pack stalling the probe is refusing the exit-code contract, and a refusal is instant`)
-    throw new Error(`entry terminated the probe process (exit ${r.status ?? 'null'}) before the probe could report`)
+    throw new Error(`entry terminated the probe process (exit ${r.status ?? 'null'}) before the probe could report on its report channel (fd ${PROBE_REPORT_FD})`)
   }
   let report
   try {
-    report = JSON.parse(out.slice(idx + PROBE_MARKER.length).trim())
+    report = JSON.parse(out.trim())
   } catch {
-    throw new Error('probe output was not parseable as a probe report')
+    throw new Error('probe report was not parseable as JSON')
   }
   return report
 }
@@ -373,6 +392,8 @@ async function collectLibraryUnits(ref, timeoutMs, cwd) {
   return units
 }
 
+const EMPTY_NORMS = new Set()
+
 export async function deepLintPacks(dir, opts = {}) {
   const timeoutMs = Number.isFinite(opts.probeTimeoutMs) ? opts.probeTimeoutMs : PROBE_TIMEOUT_MS
   // Lanes to walk: public always, local only when asked (packstruct#16).
@@ -391,8 +412,19 @@ export async function deepLintPacks(dir, opts = {}) {
   if (!existsSync(publicDir)) {
     return { packsChecked: shallow.packsChecked, localChecked, violations, warnings, modulesProbed: 0, idsCensused: 0, libraryIds }
   }
+  // A pack can carry SEVERAL shallow violations, and the deep pass needs to ask
+  // "does this pack have an entry violation" - not "what was its last one".
+  // Keying a Map by pack alone stored one norm per pack (last push wins), so
+  // any violation after `entry` (requires, armedByKey, armedCoverage) erased
+  // the flag and the deep pass imported the escaping entry anyway, while still
+  // printing the refusal (packstruct#125). Key by pack, hold the SET of norms.
   const shallowFlagged = new Map()
-  for (const v of shallow.violations) shallowFlagged.set(`${v.lane ?? 'public'}/${v.pack}`, v.norm)
+  for (const v of shallow.violations) {
+    const key = `${v.lane ?? 'public'}/${v.pack}`
+    let norms = shallowFlagged.get(key)
+    if (!norms) { norms = new Set(); shallowFlagged.set(key, norms) }
+    norms.add(v.norm)
+  }
   const idSeen = new Map() // raw id -> first origin {pack, at}
   const nameSeen = new Map() // manifest pack name -> dir
   const MAX_IDS = 100000 // census floor: refuse pathological corpora loudly
@@ -423,8 +455,8 @@ export async function deepLintPacks(dir, opts = {}) {
       if (!isDir) continue
       // Manifest-level parity with the engine's seen map (loader.js:389-391):
       // two packs claiming the same pack name = one loud error at author time.
-      const flagged = shallowFlagged.get(`${lane}/${name}`)
-      if (flagged === 'manifest-missing' || flagged === 'manifest-invalid') continue
+      const flagged = shallowFlagged.get(`${lane}/${name}`) ?? EMPTY_NORMS
+      if (flagged.has('manifest-missing') || flagged.has('manifest-invalid')) continue
       let m = null
       try { m = JSON.parse(readFileSync(join(packDir, 'pack.json'), 'utf8')) } catch { continue }
       if (typeof m.name === 'string') {
@@ -435,7 +467,7 @@ export async function deepLintPacks(dir, opts = {}) {
         nameSeen.set(m.name, name)
       }
       // Entry probe (packstruct#2 ask 1): import once, in-process.
-      if (flagged === 'entry') continue // missing/invalid entry: shallow already refused
+      if (flagged.has('entry')) continue // missing/invalid/escaping entry: shallow already refused
       if (typeof m.entry !== 'string' || !existsSync(join(packDir, m.entry))) continue
       let report
       try {
