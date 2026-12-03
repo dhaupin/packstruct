@@ -6,11 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Changed (2026-12-02)
+## [1.1.4] - 2026-12-02
+
+### Changed
 
 - **Agent time is a house rule.** `AGENTS.md` carries the maintainer policy near the top: stop when done, stop when stuck, spend budget on understanding, leave the trail. It is prose policy, not a battery check (railyard#125).
 
-### Fixed: `lint --deep` cannot be lied to by the pack it censuses (1.1.4)
+### Fixed: `lint --deep` cannot be lied to by the pack it censuses (#125, #126)
 
 Both found by probing a real pack, not by reading the source. Both are the same
 shape: a check that computes a refusal and then does the refused thing anyway.
