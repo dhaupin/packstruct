@@ -8,7 +8,7 @@ last_modified_at: 2026-11-03
 nav_order: 12
 layout: default
 version: 1.1.0
-permalink: /enterprise
+permalink: enterprise
 ---
 
 # Fleet and enterprise
@@ -46,7 +46,7 @@ packstruct is MIT-licensed. The spec, the CLI, and the harness are all open, and
 
 ## Bring us a problem
 
-The fastest way to shape where the spec goes is to file what you need. These are the prefilled issue forms - each opens GitHub's own composer with the right template, which you review and submit there:
+The direct way to shape where the spec goes is to file what you need. These are the prefilled issue forms - each opens GitHub's own composer with the right template, which you review and submit there:
 
 - [Adopt packstruct](https://github.com/dhaupin/packstruct/issues/new?template=adoption.md) - standardize a repo or a fleet on the grammar.
 - [Register a new host](https://github.com/dhaupin/packstruct/issues/new?template=new_host.md) - you built an engine that loads packs.

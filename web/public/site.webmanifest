@@ -1,15 +1,30 @@
 {
   "name": "Packstruct",
-  "short_name": "packstruct",
-  "description": "One /packs system, many hosts - the shared packs spec plus a zero-dependency lint CLI.",
+  "short_name": "Packstruct",
+  "description": "The shared /packs SPEC - manifest contract, entry profiles, lifecycle, and the lint CLI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f0f6f3",
-  "theme_color": "#f0f6f3",
+  "background_color": "#edf3f2",
+  "theme_color": "#edf3f2",
   "lang": "en",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }

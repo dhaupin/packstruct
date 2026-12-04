@@ -8,7 +8,7 @@ last_modified_at: 2026-10-23
 nav_order: 6
 layout: default
 version: 1.0.0
-permalink: /search
+permalink: search
 ---
 
 # Search

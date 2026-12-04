@@ -8,7 +8,7 @@ last_modified_at: 2026-10-29
 nav_order: 9
 layout: default
 version: 1.0.0
-permalink: /about
+permalink: about
 ---
 
 # About

@@ -1,57 +1,40 @@
 # Packstruct docs nav (freestruct menu layer format - same as crashtest's).
-# Internal URLs are /packstruct/<permalink> (the site baseurl).
+# Internal URLs are /<permalink> (the site baseurl).
 
 - title: Guide
   items:
   - title: Overview
-    url: /packstruct/
+    url: /
   - title: Start here
-    url: /packstruct/start
+    url: /start
   - title: Extend
-    url: /packstruct/extend
+    url: /extend
   - title: Fleet and enterprise
-    url: /packstruct/enterprise
-  - title: Why Packstruct
-    url: /packstruct/why
-  - title: What Packstruct is
-    url: /packstruct/what
+    url: /enterprise
+  - title: Why
+    url: /why
+  - title: What it is
+    url: /what
   - title: SPEC v1
-    url: /packstruct/spec
+    url: /spec
   - title: Pack Catalog
-    url: /packstruct/packs
+    url: /packs
   - title: The Linter
-    url: /packstruct/linter
+    url: /linter
   - title: Entry Profiles
-    url: /packstruct/profiles
+    url: /profiles
   - title: Showcase
-    url: /packstruct/showcase
+    url: /showcase
   - title: Conformance Harness
-    url: /packstruct/conformance
+    url: /conformance
   - title: Release Posts
-    url: /packstruct/discussions
+    url: /discussions
   - title: Family Status
-    url: /packstruct/status
+    url: /status
   - title: Search
-    url: /packstruct/search
-
-- title: Surfaces
-  items:
-  - title: Landing Site
-    url: https://packstruct.creadev.org/
-  - title: npm Package
-    url: https://www.npmjs.com/package/packstruct
-  - title: GitHub Repo
-    url: https://github.com/dhaupin/packstruct
-  - title: SPEC.md Source
-    url: https://github.com/dhaupin/packstruct/blob/main/spec/SPEC.md
-  - title: profiles/ Source
-    url: https://github.com/dhaupin/packstruct/tree/main/profiles
+    url: /search
 
 - title: About
   items:
-  - title: About Packstruct
-    url: /packstruct/about
-  - title: Site Terms
-    url: https://packstruct.creadev.org/terms
-  - title: Site Privacy
-    url: https://packstruct.creadev.org/privacy
+  - title: About
+    url: /about

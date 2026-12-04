@@ -8,7 +8,7 @@ last_modified_at: 2026-10-24
 nav_order: 5
 layout: default
 version: 1.0.0
-permalink: /conformance
+permalink: conformance
 ---
 
 # `packstruct audit-conformance`

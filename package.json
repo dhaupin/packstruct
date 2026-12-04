@@ -1,6 +1,6 @@
 {
   "name": "packstruct",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "The shared /packs spec: one manifest, entry, and lifecycle contract for crashtest and poststruct packs - plus a zero-dependency lint CLI that kills broken pack manifests at author time.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -33,7 +33,14 @@
     "prepublishOnly": "npm test && npm run check",
     "matrix:check": "node scripts/gen-refusal-matrix.mjs --check",
     "matrix:gen": "node scripts/gen-refusal-matrix.mjs",
-    "lint:prestruct-pins": "node scripts/check-prestruct-pins.cjs"
+    "lint:prestruct-pins": "node scripts/check-prestruct-pins.cjs",
+    "sync": "coreforge sync",
+    "sync:check": "coreforge sync --check",
+    "build": "npm run build --prefix web",
+    "docs": "cd docs && bundle exec jekyll build",
+    "update": "coreforge update",
+    "update:check": "coreforge update --check",
+    "doctor": "coreforge doctor"
   },
   "engines": {
     "node": ">=20"
@@ -54,5 +61,8 @@
   "bugs": {
     "url": "https://github.com/dhaupin/packstruct/issues"
   },
-  "homepage": "https://github.com/dhaupin/packstruct#readme"
+  "homepage": "https://github.com/dhaupin/packstruct#readme",
+  "devDependencies": {
+    "coreforge": "1.1.4"
+  }
 }

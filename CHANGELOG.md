@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-04
+
+### Changed
+
+- **Adopted the coreforge 1.1.4 shell.** `site.config.js` is the one identity source; `coreforge sync` derives the engine configs, the webmanifest, and the Jekyll config. The SSR config is the import adapter; the landing shell, nav/footer, paint-scheme presets, and docs layout are the shell's. Docs permalinks are baseurl-relative, matching the shell's docs lane.
+
 ## [1.1.4] - 2026-12-02
 
 ### Changed
