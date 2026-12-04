@@ -26,7 +26,7 @@ export default {
   // --- identity -----------------------------------------------------------
   name: 'Packstruct',
   wordmark: { accent: 'pack', rest: 'struct' },
-  badge: 'v1.1.4',
+  badge: 'v1.1.5',
   tagline: 'One /packs system, many hosts.',
   description:
     'The shared /packs SPEC - manifest contract, entry profiles, lifecycle, and the lint CLI.',
