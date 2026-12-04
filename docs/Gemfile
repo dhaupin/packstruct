@@ -3,3 +3,5 @@ source 'https://rubygems.org'
 # no sitemap/seo-tag plugins: freestruct generates sitemap.xml post-build
 # and owns all meta injection.
 gem 'jekyll', '~> 4.4'
+gem 'jekyll-redirect-from'
+gem 'bigdecimal', '~> 3.1'
