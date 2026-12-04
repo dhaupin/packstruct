@@ -50,8 +50,8 @@ let pages = 0;
                     problems.push(`${rel}: frontmatter field "${field}" is empty`);
                     continue;
                 }
-                if (field === 'permalink' && !val.startsWith('/')) {
-                    problems.push(`${rel}: permalink "${val}" should start with / (site links by it)`);
+                if (field === 'permalink' && val !== '/' && val.startsWith('/')) {
+                    problems.push(`${rel}: permalink "${val}" should be baseurl-relative (drop the leading /)`);
                 }
                 if (field === 'nav_order' && !/^-?\d+$/.test(val)) {
                     problems.push(`${rel}: nav_order "${val}" is not an integer`);

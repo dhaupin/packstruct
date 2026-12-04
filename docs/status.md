@@ -8,7 +8,7 @@ last_modified_at: 2026-10-29
 nav_order: 6
 layout: default
 version: 1.1.0
-permalink: /status
+permalink: status
 ---
 
 # Family status dialect

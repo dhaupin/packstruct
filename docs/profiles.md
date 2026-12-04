@@ -8,7 +8,7 @@ last_modified_at: 2026-11-08
 nav_order: 4
 layout: default
 version: 1.0.0
-permalink: /profiles
+permalink: profiles
 ---
 
 # Entry profiles

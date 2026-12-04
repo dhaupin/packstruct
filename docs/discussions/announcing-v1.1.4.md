@@ -8,7 +8,7 @@ last_modified_at: 2026-12-02
 nav_order: 14
 layout: default
 version: "1.1.4"
-permalink: /discussions/announcing-v1.1.4/
+permalink: discussions/announcing-v1.1.4/
 ---
 
 # packstruct v1.1.4

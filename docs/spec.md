@@ -8,7 +8,7 @@ last_modified_at: 2026-10-24
 nav_order: 2
 layout: default
 version: 1.0.0
-permalink: /spec
+permalink: spec
 ---
 
 # The packstruct spec - version 1

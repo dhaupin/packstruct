@@ -8,7 +8,7 @@ last_modified_at: 2026-10-29
 nav_order: 7
 layout: default
 version: 1.0.0
-permalink: /why
+permalink: why
 ---
 
 # Why packstruct

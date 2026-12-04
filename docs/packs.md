@@ -8,7 +8,7 @@ last_modified_at: 2026-10-29
 nav_order: 3
 layout: default
 version: 1.0.0
-permalink: /packs
+permalink: packs
 ---
 
 # The pack catalog

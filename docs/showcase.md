@@ -8,7 +8,7 @@ last_modified_at: 2026-11-03
 nav_order: 6
 layout: default
 version: 1.1.0
-permalink: /showcase
+permalink: showcase
 ---
 
 # Showcase
