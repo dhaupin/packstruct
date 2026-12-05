@@ -63,6 +63,6 @@
   },
   "homepage": "https://github.com/dhaupin/packstruct#readme",
   "devDependencies": {
-    "coreforge": "1.1.4"
+    "coreforge": "1.1.5"
   }
 }
