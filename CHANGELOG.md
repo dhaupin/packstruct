@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed: the shell is coreforge 1.5.1
+
+- `coreforge update` took 1.1.6 -> 1.5.1 in one pass: the current docs shell, the resolved theme pack, `docs/assets/site.css` as the site's own seam, `docs/theme.md`, and the shell's CLI reference (the site's own `docs/cli.md` keeps the `cli/` permalink).
+- The 1.5 entry points import site-owned page registries that `update` cannot seed, so `web/src/pages/routes.jsx` (this site's fourteen routes), `pages/layout.jsx`, `pages/shell.jsx`, `pages/nav.js`, `pages/seo.js` and `web/src/pages.css` are authored here.
+- `site.config.js` gains the keys 1.5 expects at their documented defaults.
+- **The sitemap now declares every page.** `site.config.routes` listed four paths for a fourteen-page site, so eleven real pages were absent from the sitemap and `/kit` was declared with no page behind it. The shell's new route-table gate compares the two registries; all fourteen pages are declared with the title and description each page already sets, and `/kit` is gone.\n- **Two controls in the lint demo opted into the shell styling** (`islands/LintDemo.jsx`): a bare `<input>` and a `<textarea>` whose class nothing declared.\n- Receipts: census `forked` -> `template`, `doctor` 23 gates 0 fails, build PASS, battery all pass.
+
 ## [1.1.5] - 2026-12-04
 
 ### Changed
