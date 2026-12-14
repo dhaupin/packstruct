@@ -113,3 +113,6 @@ half travels by `create` and is yours to edit. When a gate or a lane improves,
 the tool half improves through the package version; your site keeps your brand
 data. That split is why a stamped repo's `package.json` carries one
 devDependency (`coreforge`) and nothing else at the root.
+## The shell's own verbs
+
+packstruct is stamped from coreforge, and the shell's verbs - `create`, `sync`, `build`, `update`, `check`, `doctor` - are documented on [the shell's CLI page](/packstruct/shell-cli/). This page is packstruct's own command surface.
