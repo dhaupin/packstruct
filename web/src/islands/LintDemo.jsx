@@ -90,6 +90,7 @@ export default function LintDemo() {
           <span>Pack directory name</span>
           <input
             type="text"
+            className="control"
             value={dirName}
             onChange={e => setDirName(e.target.value)}
             placeholder="my-pack"
@@ -107,7 +108,7 @@ export default function LintDemo() {
         )}
       </div>
       <textarea
-        className="lint-demo-input"
+        className="control lint-demo-input"
         value={text}
         onChange={e => setText(e.target.value)}
         rows={12}

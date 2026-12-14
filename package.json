@@ -36,11 +36,13 @@
     "lint:prestruct-pins": "node scripts/check-prestruct-pins.cjs",
     "sync": "coreforge sync",
     "sync:check": "coreforge sync --check",
-    "build": "npm run build --prefix web",
+    "build": "coreforge build",
     "docs": "cd docs && bundle exec jekyll build",
     "update": "coreforge update",
     "update:check": "coreforge update --check",
-    "doctor": "coreforge doctor"
+    "doctor": "coreforge doctor",
+    "build:web": "npm run build --prefix web",
+    "build:verify": "coreforge build --verify"
   },
   "engines": {
     "node": ">=20"
@@ -63,6 +65,6 @@
   },
   "homepage": "https://github.com/dhaupin/packstruct#readme",
   "devDependencies": {
-    "coreforge": "1.1.6"
+    "coreforge": "1.5.1"
   }
 }
