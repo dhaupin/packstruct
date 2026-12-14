@@ -1,10 +1,27 @@
+import fs from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import site from './src/site.config.js'
+
+// The site's <head> extras live in head.html (site-owned); inject them before
+// the closing head tag so the shell's index.html stays untouched.
+const headFile = new URL('./head.html', import.meta.url)
+const head = fs.existsSync(headFile) ? fs.readFileSync(headFile, 'utf8') : ''
 
 export default defineConfig({
-  plugins: [react()],
+  base: site.mount?.path || '/',
+  plugins: [
+    react(),
+    {
+      name: 'site-head',
+      transformIndexHtml(html) {
+        return head ? html.replace('</head>', `${head}\n</head>`) : html
+      },
+    },
+  ],
   build: {
     outDir: 'dist',
+    // Performance optimizations
     cssCodeSplit: true,
     rollupOptions: {
       output: {
@@ -17,6 +34,7 @@ export default defineConfig({
       },
     },
   },
+  // Hint to browsers about preloaded resources
   optimizeDeps: {
     include: ['react', 'react-dom', 'react-router-dom'],
   },

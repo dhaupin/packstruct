@@ -1,24 +1,13 @@
-/** AppLayout - styled after prestruct's engine layout (no BrowserRouter ever). */
+/** AppLayout - the shell frame; the site's layout.jsx overrides slots. */
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { mountIslands } from './islands.js'
-import { islands }      from './AppIslands.jsx'
+import { islands } from './AppIslands.jsx'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
-import Home from './pages/Home.jsx'
-import Why from './pages/Why.jsx'
-import What from './pages/What.jsx'
-import About from './pages/About.jsx'
-import Packs from './pages/Packs.jsx'
-import Spec from './pages/Spec.jsx'
-import Lint from './pages/Lint.jsx'
-import Showcase from './pages/Showcase.jsx'
-import Start from './pages/Start.jsx'
-import Extend from './pages/Extend.jsx'
-import Enterprise from './pages/Enterprise.jsx'
-import Terms from './pages/Terms.jsx'
-import Privacy from './pages/Privacy.jsx'
-import Status from './pages/Status.jsx'
+import { routes as siteRoutes } from './pages/routes.jsx'
+import { slots as siteSlots } from './pages/layout.jsx'
+import { ShellBefore, ShellAfter } from './pages/shell.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function ScrollToTop() {
@@ -32,30 +21,35 @@ function ScrollToTop() {
 }
 
 export default function AppLayout() {
-  return (
+  const { pathname } = useLocation()
+  const slots = siteSlots || {}
+  const NavSlot = slots.Nav || Nav
+  const FooterSlot = slots.Footer || Footer
+  const MainSlot = slots.Main
+  const AsideSlot = slots.Aside
+  const LayoutSlot = slots.Layout
+
+  const routes = (
+    <Routes key={pathname}>
+      {siteRoutes.map(({ path, element }) => (
+        <Route key={path} path={path} element={element} />
+      ))}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  )
+
+  const frame = (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <ScrollToTop />
-      <Nav />
-      <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/why" element={<Why />} />
-          <Route path="/what" element={<What />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/packs" element={<Packs />} />
-          <Route path="/spec" element={<Spec />} />
-          <Route path="/lint" element={<Lint />} />
-          <Route path="/showcase" element={<Showcase />} />
-          <Route path="/start" element={<Start />} />
-          <Route path="/extend" element={<Extend />} />
-          <Route path="/enterprise" element={<Enterprise />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="/status" element={<Status />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
+      <ShellBefore />
+      <NavSlot />
+      <main id="main">{MainSlot ? <MainSlot>{routes}</MainSlot> : routes}</main>
+      {AsideSlot && <aside className="site-aside"><AsideSlot /></aside>}
+      <FooterSlot />
+      <ShellAfter />
     </>
   )
+
+  return LayoutSlot ? <LayoutSlot>{frame}</LayoutSlot> : frame
 }
