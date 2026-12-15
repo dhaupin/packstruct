@@ -67,11 +67,6 @@ const site = {
       "group": "site"
     },
     {
-      "label": "Kit",
-      "to": "/kit",
-      "group": "site"
-    },
-    {
       "label": "npm",
       "href": "https://www.npmjs.com/package/packstruct",
       "group": "out"
