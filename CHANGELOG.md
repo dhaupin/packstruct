@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added: the `pipe` profile row, and a fifth family profile
+
+- **SPEC v1.4.0, row 10: the `pipe` profile.** A pipe pack is one gateway decision over one event: `{ id, title, properties, appliesTo(event), decide({ event }) }`. `decide` returns a decision carrying a verdict and an action from the HOST's two vocabularies, or refuses with a named code. It never returns nothing and never performs the I/O it decides about, because the host owns pace, budget, rendering and receipts. Two load-time rules travel with the shape: the entry's `id` MUST equal the manifest `name`, and a hook declared in `manifest.hooks` MUST be exported under that name.
+- **No manifest change and no `schemaVersion` move.** The row is the additive-first kind section 6 promises, and a host that loads no pipe packs sees no difference.
+- **Engine receipt, not a proposal:** pipestruct's loader already holds this behaviour - `src/packs.mjs:18` (the default export must carry `decide`), `:25` (the id must equal the manifest name), `:32-38` (hooks bind from the manifest, and a declared hook the module does not export refuses as `hook_capability`), with the decision contract at `src/contract.mjs:45`. Its six shipped packs pass `packstruct lint` unchanged, which is the evidence that the profile adds no manifest field.
+- **New page** `profiles/pipe.md`, linked from section 3 and from `docs/profiles.md` under the one-address rule.
+- Receipts: `npm run check` green (28 docs pages, pins, legal, refusal matrix 23 rows, `lint --deep`, conformance 10/10 both modes), `npm test` 76 + 11 pass, and `packstruct lint` over pipestruct's six shipped packs reports 6 checked with zero violations.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added: `lint` takes every packs root a monorepo has (packstruct#153)
@@ -27,7 +35,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `coreforge update` took 1.1.6 -> 1.5.1 in one pass: the current docs shell, the resolved theme pack, `docs/assets/site.css` as the site's own seam, `docs/theme.md`, and the shell's CLI reference (the site's own `docs/cli.md` keeps the `cli/` permalink).
 - The 1.5 entry points import site-owned page registries that `update` cannot seed, so `web/src/pages/routes.jsx` (this site's fourteen routes), `pages/layout.jsx`, `pages/shell.jsx`, `pages/nav.js`, `pages/seo.js` and `web/src/pages.css` are authored here.
 - `site.config.js` gains the keys 1.5 expects at their documented defaults.
-- **The sitemap now declares every page.** `site.config.routes` listed four paths for a fourteen-page site, so eleven real pages were absent from the sitemap and `/kit` was declared with no page behind it. The shell's new route-table gate compares the two registries; all fourteen pages are declared with the title and description each page already sets, and `/kit` is gone.\n- **Two controls in the lint demo opted into the shell styling** (`islands/LintDemo.jsx`): a bare `<input>` and a `<textarea>` whose class nothing declared.\n- Receipts: census `forked` -> `template`, `doctor` 23 gates 0 fails, build PASS, battery all pass.
+- **The sitemap now declares every page.** `site.config.routes` listed four paths for a fourteen-page site, so eleven real pages were absent from the sitemap and `/kit` was declared with no page behind it. The shell's new route-table gate compares the two registries; all fourteen pages are declared with the title and description each page already sets, and `/kit` is gone.
+- **Two controls in the lint demo opted into the shell styling** (`islands/LintDemo.jsx`): a bare `<input>` and a `<textarea>` whose class nothing declared.
+- Receipts: census `forked` -> `template`, `doctor` 23 gates 0 fails, build PASS, battery all pass.
 
 ## [1.1.5] - 2026-12-04
 
