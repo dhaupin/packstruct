@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added: the `pipe` profile row, and a fifth family profile
+
+- **SPEC v1.4.0, row 10: the `pipe` profile.** A pipe pack is one gateway decision over one event: `{ id, title, properties, appliesTo(event), decide({ event }) }`. `decide` returns a decision carrying a verdict and an action from the HOST's two vocabularies, or refuses with a named code. It never returns nothing and never performs the I/O it decides about, because the host owns pace, budget, rendering and receipts. Two load-time rules travel with the shape: the entry's `id` MUST equal the manifest `name`, and a hook declared in `manifest.hooks` MUST be exported under that name.
+- **No manifest change and no `schemaVersion` move.** The row is the additive-first kind section 6 promises, and a host that loads no pipe packs sees no difference.
+- **Engine receipt, not a proposal:** pipestruct's loader already holds this behaviour - `src/packs.mjs:18` (the default export must carry `decide`), `:25` (the id must equal the manifest name), `:32-38` (hooks bind from the manifest, and a declared hook the module does not export refuses as `hook_capability`), with the decision contract at `src/contract.mjs:45`. Its six shipped packs pass `packstruct lint` unchanged, which is the evidence that the profile adds no manifest field.
+- **New page** `profiles/pipe.md`, linked from section 3 and from `docs/profiles.md` under the one-address rule.
+- Receipts: `npm run check` green (docs, pins, legal, refusal matrix 23 rows, `lint --deep`, conformance 10/10 both modes), `npm test` 69 + 11 pass, and `packstruct lint /workspace/project/pipestruct/packs` reports 6 packs checked.
+
 ### Changed: the shell is coreforge 1.7.0, and its CLI reference moved to `shell-cli/`
 
 - `coreforge update` took 1.6.0 -> 1.7.0. The shell's CLI reference no longer claims `cli/` - that path is this tree's own page - so it ships at `docs/shell-cli.md` (`shell-cli/`), and `docs/cli.md` links to it.
