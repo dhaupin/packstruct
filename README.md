@@ -63,6 +63,27 @@ Every consuming host keeps a receipt row here: engine, the exact source sha the 
 
 The registry is the natural home for companion-pin bump receipts (SPEC v1.1 section 8 row 5) and the checkable form of a traveler's onboarding (SPEC v1.1 section 10): a host exists when it holds a row, not when a session transcript mentions it. A non-additive schema event must update the affected rows (SPEC v1.1 section 11).
 
+## Projects using packstruct
+
+Every repo below ships a `packs/` directory (a `packs/public/` root, plus a gitignored `packs/local/` lane where a tree keeps WIP packs private). These are links, not claims: open the `packs/` directory to see what each project ships. The receipt rows above are the ones with a lint result and a cut date; the registry page carries the same list.
+
+- [coreforge](https://coreforge.creadev.org) ([repo](https://github.com/dhaupin/coreforge)) - the site rig: one config file, four verbs, two surfaces; `packs/` is the extension slot
+- [crashtest](https://crashtest.creadev.org) ([repo](https://github.com/dhaupin/crashtest)) - adversarial in-process QA: seeded campaigns whose verdicts refuse new exploits by name
+- [eyestruct](https://eyestruct.creadev.org) ([repo](https://github.com/dhaupin/eyestruct)) - deterministic look and diff over the rendered surface
+- [freestruct](https://github.com/dhaupin/freestruct) - the after-build SEO layer: runs and injects over the baked output, basePath aware
+- [gamestruct](https://gamestruct.creadev.org) ([repo](https://github.com/dhaupin/gamestruct)) - one semantic tree, two lanes: a human on a screen reader and a machine agent
+- [gistory](https://gistory.creadev.org) ([repo](https://github.com/dhaupin/gistory)) - the prompt keeper and the prototype factory
+- [govstruct](https://govstruct.creadev.org) ([repo](https://github.com/dhaupin/govstruct)) - the controller layer: one manifest of members, one doctor that verifies suite truth
+- [memstruct](https://memstruct.creadev.org) ([repo](https://github.com/dhaupin/memstruct)) - the memory interchange: one record format, one merge contract
+- [monoforge](https://monoforge.creadev.org) ([repo](https://github.com/dhaupin/monoforge)) - the stamp: new, cut, doctor, and lock
+- [mycelium](https://mycelium.creadev.org) ([repo](https://github.com/dhaupin/mycelium)) - the agent OS that remembers its own work: a git-backed brain served over MCP
+- [poststruct](https://poststruct.creadev.org) ([repo](https://github.com/dhaupin/poststruct)) - audit what shipped: baked HTML, links, i18n, and feeds
+- [prestruct](https://prestruct.creadev.org) ([repo](https://github.com/dhaupin/prestruct)) - build-time prerendering and structured-data injection
+- [railyard](https://railyard.creadev.org) ([repo](https://github.com/dhaupin/railyard)) - the composer and the real factory: declares the suite, holds the mount registry
+- [synmergia](https://synmergia.com) ([repo](https://github.com/dhaupin/synmergia)) - the reference deployment: 55 families, 344 edges
+- [tresridge](https://tresridge.creadev.org) ([repo](https://github.com/dhaupin/tresridge)) - the .tres relation standard: one edge grammar, one resolution contract, many hosts
+- [vant](https://vant.creadev.org) ([repo](https://github.com/dhaupin/vant)) - the agent OS: a git-backed brain served over MCP, governed like any member
+
 ## Status (1.1.0)
 
 Version ladder follows [prestruct](https://github.com/dhaupin/prestruct)'s convention: 0.9.x is the manual `npm publish` ladder (0.9.0 was the manual release that seeded the package); 1.0.0 and later flip on the CI publish lane - tag v1.0.0 and publish.yml runs (refuses 0.x, verifies the tag matches the version, and publishes with `--provenance`, so v1.0.0 carries provenance by construction).
