@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Added: `lint` takes every packs root a monorepo has (packstruct#153)
 
 - `packstruct lint <packs-dir> [<packs-dir> ...]` lints every root it is given and reports one summary line per root plus a total. Before this, the parser kept `dirArgs[0]` and dropped the rest, so `packstruct lint packs lib/*/packs` printed a clean pass over roots it never read - and a root that did not exist was dropped just as quietly.

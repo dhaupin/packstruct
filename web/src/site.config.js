@@ -5,7 +5,7 @@ const site = {
     "accent": "pack",
     "rest": "struct"
   },
-  "badge": "v1.1.5",
+  "badge": "v1.2.0",
   "tagline": "One /packs system, many hosts.",
   "description": "The shared /packs SPEC - manifest contract, entry profiles, lifecycle, and the lint CLI.",
   "url": "https://packstruct.creadev.org",

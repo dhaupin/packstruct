@@ -30,6 +30,7 @@ Prose on these pages flows - paragraphs keep their natural length, and nothing i
 
 | post | version | live |
 |---|---|---|
+| [Announcing packstruct v1.2.0](/discussions/announcing-v1.2.0/) | 1.2.0 | 2026-12-21 on npm |
 | [Announcing packstruct v1.1.5](/discussions/announcing-v1.1.5/) | 1.1.5 | 2026-12-04 on npm |
 | [Announcing packstruct v1.1.4](/discussions/announcing-v1.1.4/) | 1.1.4 | 2026-12-02 on npm |
 | [Announcing packstruct v1.1.3](/discussions/announcing-v1.1.3/) | 1.1.3 | 2026-11-29 on npm |
