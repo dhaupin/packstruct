@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added: `lint` takes every packs root a monorepo has (packstruct#153)
+
+- `packstruct lint <packs-dir> [<packs-dir> ...]` lints every root it is given and reports one summary line per root plus a total. Before this, the parser kept `dirArgs[0]` and dropped the rest, so `packstruct lint packs lib/*/packs` printed a clean pass over roots it never read - and a root that did not exist was dropped just as quietly.
+- `--workspaces` expands `package.json` `workspaces` (exact dirs and one-level `*`) into the tree's own `packs/` plus each workspace's, which is the set a monorepo lints. It refuses a tree with no packs root at all, and refuses to be combined with a named root rather than guessing which one the caller meant.
+- `--json` gains `roots: [{ dir, packsChecked, localChecked, modulesProbed, idsCensused, libraryIds, violations, warnings }]`. The aggregate fields keep their 1.1 meaning (the sum), so a single-root caller reads exactly the old shape and `schema` stays 1.
+- Tests: `test/monorepo.test.mjs` builds real temp trees and lints them through the real CLI - two roots, a missing root, `--workspaces`, the two refusals, the JSON roots array, and the unchanged single-root output.
+
 ### Changed: the shell is coreforge 1.7.0, and its CLI reference moved to `shell-cli/`
 
 - `coreforge update` took 1.6.0 -> 1.7.0. The shell's CLI reference no longer claims `cli/` - that path is this tree's own page - so it ships at `docs/shell-cli.md` (`shell-cli/`), and `docs/cli.md` links to it.
