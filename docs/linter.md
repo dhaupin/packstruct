@@ -30,6 +30,19 @@ npx packstruct lint packs/ --local  # + the gitignored local/ WIP lane
 npx packstruct new my-shapes        # scaffold a conforming pack (packstruct#24)
 ```
 
+## Several roots, and a monorepo (packstruct#153)
+
+A monorepo ships more than one `packs/` root: the tree's own, and one per workspace that carries packs. Name them all and the verdict covers all of them:
+
+```bash
+npx packstruct lint packs lib/*/packs   # one summary line per root, then a total
+npx packstruct lint --workspaces        # the tree's packs/ plus each workspace's
+```
+
+Before this, the parser kept the first positional and dropped the rest, so `lint packs lib/*/packs` printed a clean pass over roots it never read, and a root that did not exist was dropped just as quietly. Now every named root is read, and a root that is not there refuses as `usage` like it always did for a single root. `--workspaces` expands `package.json` `workspaces` (exact dirs and one-level `*`), takes the tree's own `packs/` first, refuses a tree where no root exists at all, and refuses to be combined with a named root rather than guessing which one you meant.
+
+`--json` gains a `roots` array carrying each root's own counts and findings. The aggregate fields stay the sum, so a single-root run reads exactly the shape it always did and `schema` stays 1.
+
 ## Scaffolding (packstruct#24)
 
 `packstruct new <name>` writes a conforming pack skeleton - a `<root>/public/<name>/pack.json` plus an ESM entry stub - that `lint` accepts clean the moment it lands, before the author writes a line of real code. Refusals are the net; the trampoline is cheaper.

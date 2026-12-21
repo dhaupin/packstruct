@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // bin/cli.mjs - the packstruct CLI, zero dependencies.
 //
-//   packstruct lint <packs-dir> [--json] [--deep] [--against <path>]
+//   packstruct lint <packs-dir> [<packs-dir> ...] [--json] [--deep] [--local] [--workspaces] [--against <path>]
 //   packstruct audit-conformance [<repo-dir>] --loader "<cmd> {packs}" [--json] [--claims]
 //
 // The lint subcommand token is stripped when present, and a bare
@@ -35,7 +35,8 @@
 import { lintPacks, deepLintPacks } from '../src/lint.mjs'
 import { auditConformance } from '../src/audit.mjs'
 import { newPack } from '../src/new.mjs'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 
 let args = process.argv.slice(2)
 // The version truth is package.json (the family rule): the publish lane's
@@ -57,7 +58,7 @@ const exitUsage = (msg, usage) => {
 }
 
 // Usage strings, one per verb (the usage ladder's exit 2 surface).
-const USAGE_LINT = 'packstruct lint <packs-dir> [--json] [--deep] [--local] [--against <library-path>]'
+const USAGE_LINT = 'packstruct lint <packs-dir> [<packs-dir> ...] [--json] [--deep] [--local] [--workspaces] [--against <library-path>]'
 const USAGE_AUDIT = 'packstruct audit-conformance [<repo-dir>] --loader "<cmd> {packs}" [--json] [--claims]'
 const USAGE_NEW = 'packstruct new <pack-name> [--dir <packs-root>] [--json]'
 
@@ -140,7 +141,49 @@ if (verb === 'audit-conformance') {
   process.exit(r.violations.length ? 1 : 0)
 }
 
-// --- lint verb (below unchanged contract) ---
+// --- lint verb ---
+// A monorepo names several packs roots (the tree's own `packs/` plus every
+// workspace's). lint takes all of them in one run so the verdict covers the
+// tree: before packstruct#153 the parser kept only dirArgs[0] and the rest
+// were dropped, which reported a clean pass over roots it never read.
+const workspacePackRoots = (cwd) => {
+  const pkgPath = join(cwd, 'package.json')
+  let pkg
+  try {
+    pkg = JSON.parse(readFileSync(pkgPath, 'utf8'))
+  } catch {
+    exitUsage(`--workspaces needs a readable package.json in ${cwd}`, USAGE_LINT)
+  }
+  const declared = Array.isArray(pkg.workspaces) ? pkg.workspaces : pkg.workspaces?.packages
+  if (!Array.isArray(declared) || declared.length === 0) {
+    exitUsage('package.json declares no workspaces: --workspaces has nothing to expand', USAGE_LINT)
+  }
+  const roots = []
+  const add = (dir) => {
+    const packsDir = join(resolve(cwd, dir), 'packs')
+    if (existsSync(packsDir) && !roots.includes(packsDir)) roots.push(packsDir)
+  }
+  add('.')
+  for (const pattern of declared) {
+    if (!pattern.endsWith('/*')) {
+      add(pattern)
+      continue
+    }
+    const base = pattern.slice(0, -2)
+    let entries = []
+    try {
+      entries = readdirSync(resolve(cwd, base), { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries) if (entry.isDirectory()) add(join(base, entry.name))
+  }
+  if (roots.length === 0) {
+    exitUsage(`--workspaces found no packs/ root in ${cwd} or ${declared.join(', ')}`, USAGE_LINT)
+  }
+  return roots
+}
+
 const againstIdx = args.indexOf('--against')
 let against
 if (againstIdx !== -1) {
@@ -150,47 +193,90 @@ if (againstIdx !== -1) {
   }
 }
 const dirArgs = []
+let workspaces = false
 for (let i = 0; i < args.length; i++) {
   const a = args[i]
   if (a === '--against') { i++; continue }
   if (a === '--deep' || a === '--json' || a === '--local') continue
-  if (a.startsWith('-')) rejectUnknownFlag(a, '--deep, --json, --local, --against <path>', USAGE_LINT)
+  if (a === '--workspaces') { workspaces = true; continue }
+  if (a.startsWith('-')) rejectUnknownFlag(a, '--deep, --json, --local, --workspaces, --against <path>', USAGE_LINT)
   dirArgs.push(a)
 }
 
-const dir = dirArgs[0]
-if (!dir) exitUsage(undefined, USAGE_LINT)
 const deep = args.includes('--deep')
 const local = args.includes('--local')
 if (against !== undefined && !deep) {
   exitUsage('--against requires --deep (the host-library census runs on the deep pass)', USAGE_LINT)
 }
+if (workspaces && dirArgs.length) {
+  exitUsage(`--workspaces names the roots itself (got ${dirArgs.length} dir(s) as well)`, USAGE_LINT)
+}
+const dirs = workspaces ? workspacePackRoots(process.cwd()) : dirArgs
+if (dirs.length === 0) exitUsage(undefined, USAGE_LINT)
 
-const r = deep
-  ? await deepLintPacks(dir, { against, local })
-  : lintPacks(dir, { local })
+const results = []
+for (const dir of dirs) {
+  const r = deep
+    ? await deepLintPacks(dir, { against, local })
+    : lintPacks(dir, { local })
+  results.push({ dir, r })
+}
+const total = results.reduce((acc, { r }) => ({
+  packsChecked: acc.packsChecked + r.packsChecked,
+  localChecked: acc.localChecked + (r.localChecked ?? 0),
+  modulesProbed: acc.modulesProbed + (r.modulesProbed ?? 0),
+  idsCensused: acc.idsCensused + (r.idsCensused ?? 0),
+  libraryIds: acc.libraryIds + (r.libraryIds ?? 0),
+  violations: [...acc.violations, ...r.violations],
+  warnings: [...acc.warnings, ...(r.warnings ?? [])],
+}), { packsChecked: 0, localChecked: 0, modulesProbed: 0, idsCensused: 0, libraryIds: 0, violations: [], warnings: [] })
+
 if (args.includes('--json')) {
   console.log(JSON.stringify({
     schema: 1,
     mode: deep ? 'deep' : 'manifest',
-    packsChecked: r.packsChecked,
-    localChecked: r.localChecked ?? 0,
-    modulesProbed: r.modulesProbed,
-    idsCensused: r.idsCensused,
-    libraryIds: r.libraryIds ?? 0,
-    violations: r.violations,
-    warnings: r.warnings ?? [],
+    packsChecked: total.packsChecked,
+    localChecked: total.localChecked,
+    modulesProbed: total.modulesProbed,
+    idsCensused: total.idsCensused,
+    libraryIds: total.libraryIds,
+    violations: total.violations,
+    warnings: total.warnings,
+    // Additive (schema 1): the aggregate fields above stay the sum, so a
+    // single-root caller reads exactly the 1.1 shape, and `roots` is where a
+    // monorepo run says which root carried which verdict.
+    roots: results.map(({ dir, r }) => ({
+      dir,
+      packsChecked: r.packsChecked,
+      localChecked: r.localChecked ?? 0,
+      modulesProbed: r.modulesProbed ?? 0,
+      idsCensused: r.idsCensused ?? 0,
+      libraryIds: r.libraryIds ?? 0,
+      violations: r.violations,
+      warnings: r.warnings ?? [],
+    })),
   }, null, 2))
-  process.exit(r.violations.length ? 1 : 0)
+  process.exit(total.violations.length ? 1 : 0)
 }
 const mode = deep ? 'lint --deep' : 'lint'
-const probe = deep
-  ? ` - ${r.modulesProbed} module(s) probed, ${r.idsCensused} id(s) censused` +
-    (against !== undefined ? `, ${r.libraryIds ?? 0} library id(s) seeded` : '')
-  : ''
-const localNote = local ? `, ${r.localChecked ?? 0} local pack(s)` : ''
-console.log(`packstruct ${mode}: ${r.packsChecked} pack(s) checked in ${dir}${localNote}${probe}`)
-for (const v of r.violations) console.log(`  VIOLATION ${v.pack}${v.lane === 'local' ? ' [local]' : ''} [${v.norm}]: ${v.message}`)
-// Warnings are advisory: they never change the exit code (SPEC v1.1 section 2).
-for (const w of r.warnings ?? []) console.log(`  WARNING ${w.pack}${w.lane === 'local' ? ' [local]' : ''} [${w.norm}]: ${w.message}`)
-process.exit(r.violations.length ? 1 : 0)
+const summary = ({ dir, r }) => {
+  const probe = deep
+    ? ` - ${r.modulesProbed} module(s) probed, ${r.idsCensused} id(s) censused` +
+      (against !== undefined ? `, ${r.libraryIds ?? 0} library id(s) seeded` : '')
+    : ''
+  const localNote = local ? `, ${r.localChecked ?? 0} local pack(s)` : ''
+  return `packstruct ${mode}: ${r.packsChecked} pack(s) checked in ${dir}${localNote}${probe}`
+}
+const findings = (r) => {
+  for (const v of r.violations) console.log(`  VIOLATION ${v.pack}${v.lane === 'local' ? ' [local]' : ''} [${v.norm}]: ${v.message}`)
+  // Warnings are advisory: they never change the exit code (SPEC v1.1 section 2).
+  for (const w of r.warnings ?? []) console.log(`  WARNING ${w.pack}${w.lane === 'local' ? ' [local]' : ''} [${w.norm}]: ${w.message}`)
+}
+for (const result of results) {
+  console.log(summary(result))
+  findings(result.r)
+}
+if (results.length > 1) {
+  console.log(`packstruct ${mode}: ${total.packsChecked} pack(s) checked across ${results.length} root(s)`)
+}
+process.exit(total.violations.length ? 1 : 0)
