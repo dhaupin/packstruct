@@ -4,7 +4,7 @@
    place the color comes from). */
 (function () {
   try {
-    var paper = {"bestiary":{"dark":"#12100e","light":"#f4efe6"},"golden":{"dark":"#121011","light":"#f6f1e7"},"jade":{"dark":"#0a1113","light":"#edf3f2"},"petrol":{"dark":"#0a1113","light":"#edf3f2"}}
+    var paper = {"bestiary":{"dark":"#12100e","light":"#f4efe6"},"citron":{"dark":"#080808","light":"#f8f8f6"},"golden":{"dark":"#121011","light":"#f6f1e7"},"jade":{"dark":"#0a1113","light":"#edf3f2"},"petrol":{"dark":"#0a1113","light":"#edf3f2"}}
     var el = document.documentElement
     var fallback = 'petrol'
     if (!paper[fallback]) fallback = 'petrol'
