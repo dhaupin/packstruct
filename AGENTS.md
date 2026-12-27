@@ -21,6 +21,10 @@ What it does not buy: unbounded self-directed work. Research nobody asked for, r
 
 And there are no breaks in the sense of rest - there is no between-turns state to rest. If you notice the pull to narrate one, that is the moment to stop cleanly instead: commit, write the handoff, end the session.
 
+## Where we are
+- **1.4.0 is published (2026-12-27).** SPEC v1.5.0 adds row 11, the `worker` profile: a pack may name a host-native entry. `entry` stays required, relative, inside the pack and a regular file. The shallow lint reports a foreign entry as the advisory `entry-foreign`, and `--deep` does not import it. pipestruct shipped the first instance (`packs/public/pipe-python-rules`) in 1.1.0.
+- **Next:** a foreign pack in a second host when one arrives. The profile is published, so a host adopts it by reading the row rather than inventing a rule.
+
 ## Mechanical conventions (this repo)
 
 - **Prose flow (#49).** Living prose never hard-wraps at commit time: paragraphs flow, and `scripts/unwrap-prose.cjs` joins hard-wrapped prose without touching frontmatter, fences, indented code, tables, headings, thematic breaks, or HTML blocks. Dated history keeps its era wording.
