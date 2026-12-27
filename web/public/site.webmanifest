@@ -4,8 +4,8 @@
   "description": "The shared /packs SPEC - manifest contract, entry profiles, lifecycle, and the lint CLI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#edf3f2",
-  "theme_color": "#edf3f2",
+  "background_color": "#0a1113",
+  "theme_color": "#0a1113",
   "lang": "en",
   "icons": [
     {

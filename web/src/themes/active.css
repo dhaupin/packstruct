@@ -9,8 +9,9 @@
 
    The base tokens ARE the petrol scheme (#18). Petrol carries no
    `[data-scheme]` block: it IS `:root`, the default a dau gets with no
-   attribute set. Golden hour (#21) and jade-on-graphite (#19) remain
-   opt-in presets on the paint-scheme axis below. */
+   attribute set. Golden hour (#21), jade-on-graphite (#19), bestiary, and
+   citron (the creadev.org / prestruct lime pair) remain opt-in presets on the
+   paint-scheme axis below. */
 
 :root {
   --paper: #0a1113;       /* petrol ink-black, deep-sea cast */
@@ -128,4 +129,27 @@ html[data-scheme="bestiary"][data-theme="light"] {
   --moss: #567a26; --err: #b04a34;
   --line: #ddd3c2; --code-bg: #efe8d8;
   --nav-bg: rgba(244, 239, 230, 0.88);
+}
+
+/* Citron - the two lime brands, creadev.org and prestruct, over near-black
+   paper. Both ship the same shape (true-black paper, warm ink, one lime
+   accent), so they share a scheme instead of forking a pack. The light half
+   weights the accent to #5e7000: the brands' own #8aaa00 is 2.52:1 on this
+   paper and fails AA, which is the same weighting the base pack applies to
+   indigo on pale sea paper. */
+html[data-scheme="citron"] {
+  --paper: #080808; --surface: #111111; --raised: #161616;
+  --ink: #e2e0db; --ink-soft: #8a8680;
+  --accent: #c8f000; --accent-deep: #a8c000; --accent-contrast: #0a0a08;
+  --moss: #00d084; --err: #ff4444;
+  --line: #2a2a2a; --code-bg: #141414;
+  --nav-bg: rgba(8, 8, 8, 0.88);
+}
+html[data-scheme="citron"][data-theme="light"] {
+  --paper: #f8f8f6; --surface: #ffffff; --raised: #eaeae8;
+  --ink: #1a1a18; --ink-soft: #5a5a58;
+  --accent: #5e7000; --accent-deep: #4f6000; --accent-contrast: #ffffff;
+  --moss: #2e7d4f; --err: #b04b3f;
+  --line: #d8d8d4; --code-bg: #eaeae8;
+  --nav-bg: rgba(248, 248, 246, 0.88);
 }
