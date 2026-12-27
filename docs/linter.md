@@ -67,7 +67,7 @@ The `--json` shape is a stable contract too: additive-only evolving (new keys ma
 
 ## Warnings (advisory, SPEC v1.1 section 2)
 
-A `WARNING` row never changes the exit code. The first warning shape is the `implements` key: when present it must be `packstruct@<major>` or an exact pin like `packstruct@1.0.0`, and a non-conforming shape is reported as `WARNING <pack> [implements]: ...` - never a refusal. Absence is the quiet default.
+A `WARNING` row never changes the exit code. Two warning shapes ship today. The `implements` key, when present, must be `packstruct@<major>` or an exact pin like `packstruct@1.0.0`, and a non-conforming shape is reported as `WARNING <pack> [implements]: ...` - never a refusal. A non-ES entry is reported as `WARNING <pack> [entry-foreign]: ...`, because the `worker` profile owns that file and the linter cannot run another runtime. Absence of either is the quiet default.
 
 ## requires (SPEC v1.3.0)
 
@@ -99,7 +99,7 @@ The default stays public-only. `--local` also lints the gitignored `local/` lane
 The manifest pass stops at file existence. `--deep` goes as far as the linter can go without becoming a host:
 
 1. **Probe** each declared entry in a disposable child process (its top-level code runs there, never inside the linter - a crashing entry cannot take the CLI's exit code with it, and a stalls-at-startup entry is killed at the 5s probe timeout instead of hanging the CLI), and name the failure the host's loader would have hit (`entry "..." failed to import`, or an honest `entry-import` refusal when the entry terminates or stalls the probe itself).
-2. **Check** the default export exists (SPEC section 3: entry is an ES module with a default export).
+2. **Check** the default export exists for an ES module entry (SPEC section 3). A non-ES entry is the `worker` profile: shallow already carried `entry-foreign`, and deep does not import it or census ids from it.
 3. **Census ids** - module names and attack/step names (scenario shape) or check names (check shape) - and refuse the same shapes the host's order does: within-pack duplicates and cross-pack id collisions. The engine's shared-`seen` refusal (crashtest `loader.js:389-391`) now happens at author time.
 
 ## --against: the host-library census
