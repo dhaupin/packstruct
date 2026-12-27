@@ -26,7 +26,7 @@ theme_key: site-theme
 scheme_key: site-paint-scheme
 default_mode: light
 default_scheme: petrol
-schemes: [bestiary, golden, jade, petrol]
+schemes: [bestiary, citron, golden, jade, petrol]
 
 markdown: kramdown
 highlighter: rouge
