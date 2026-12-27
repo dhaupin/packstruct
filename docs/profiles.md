@@ -1,19 +1,19 @@
 ---
 title: "Entry profiles"
-description: "The declared entry profiles: scenario (crashtest), check (poststruct), and the memstruct-bound memory (vant) and sync (gistory) profiles. One manifest surface, four execution contracts - the host declares which profile it loads."
+description: "The declared entry profiles: scenario (crashtest), check (poststruct), the memstruct-bound memory (vant) and sync (gistory) profiles, and pipe (pipestruct). One manifest surface, five execution contracts - the host declares which profile it loads."
 author: "Creadev.org"
 lang: "en"
 date: 2026-10-24
-last_modified_at: 2026-11-08
+last_modified_at: 2026-12-17
 nav_order: 4
 layout: default
-version: 1.0.0
+version: 1.1.0
 permalink: profiles
 ---
 
 # Entry profiles
 
-An entry is an ES module with a default export. The manifest/dir/entry surface never forks between hosts; execution semantics are declared as **profiles**, and a pack never changes its own semantics based on the host. The spec declares the four family profiles; a host may extend with an app-namespaced fifth.
+An entry is an ES module with a default export. The manifest/dir/entry surface never forks between hosts; execution semantics are declared as **profiles**, and a pack never changes its own semantics based on the host. The spec declares the five family profiles; a host may extend with an app-namespaced sixth.
 
 ## Scenario profile - crashtest
 
@@ -33,9 +33,13 @@ Default export = `{ records: [Record] }`: a durable memory store. The record gra
 
 Default export = `{ merge(local, remote) }`: a pure reconciliation of two memstruct stores. The merge contract is host-owned by [memstruct](https://github.com/dhaupin/memstruct) section 4 (four normative properties: convergence, determinism, tombstone semantics, monotonicity), so this profile links to memstruct too. A sync pack is graded by the language-neutral `memstruct audit-merge` case kind, not by any packstruct lane. The engine receipt is gistory's merge (`src/sync/merge.ts`, pure, deterministic, tombstone-aware) over its record shape (`src/lib/models.ts`).
 
+## Pipe profile - pipestruct
+
+Default export carries `id`, `title`, `properties`, `appliesTo(event)` and `decide({ event })`: one gateway decision over one event. `decide` returns a decision - a verdict and an action from the **host's** vocabularies - or refuses with a named code. It never returns nothing, and it never performs the I/O it decides about, because the host owns the pace, the budget, the rendering and the receipt. Hooks are declared in the manifest by export name, and a declared hook the module does not export refuses at load. The engine receipt is pipestruct's loader (`src/packs.mjs`).
+
 ## The one-address rule
 
-The canonical profile pages live with the spec, not the hosts: [`profiles/scenario.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/scenario.md), [`profiles/check.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/check.md), [`profiles/memory.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/memory.md), and [`profiles/sync.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/sync.md) in the repo. The scenario page LINKS to crashtest's reference, and the memory and sync pages LINK to memstruct, rather than copying either - so a host-side or standard-side edit can never quietly fork from the spec's copy of it.
+The canonical profile pages live with the spec, not the hosts: [`profiles/scenario.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/scenario.md), [`profiles/check.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/check.md), [`profiles/memory.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/memory.md), [`profiles/sync.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/sync.md) and [`profiles/pipe.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/pipe.md) in the repo. The scenario page LINKS to crashtest's reference, and the memory and sync pages LINK to memstruct, rather than copying either - so a host-side or standard-side edit can never quietly fork from the spec's copy of it.
 
 <div class="crosslinks">
 <p><strong>More in these docs:</strong>
