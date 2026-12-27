@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "name": "pipe-python-worker",
+  "description": "A worker profile pack whose entry is a Python program, so the deep probe must not import it.",
+  "version": "0.1.0",
+  "entry": "worker.py"
+}

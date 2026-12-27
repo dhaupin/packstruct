@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-27
+
+### Added: the `worker` profile, a host-native entry in another runtime
+
+- **SPEC v1.5.0, row 11: the `worker` profile.** A worker pack keeps `entry` required, relative, contained and a regular file, but that file is the program or decision source the host runs rather than an ES module. The host declares the child beside the manifest; pipestruct's declaration is `worker.json`, and its command, label, wire, timeout and permissions stay host-owned.
+- **`entry-foreign` is a warning.** `packstruct lint` reports a non-ES entry as advisory `entry-foreign` and never changes the exit code. `packstruct lint --deep` does not import a foreign entry and does not census ids from it, because Node cannot read the program and a probe that ran it in Node would test the linter rather than the pack.
+- **The entry stays required.** A pack with no entry is a pack with no declared decision source, and the crashtest#16 class is exactly what the manifest gate exists to refuse. The worker profile changes where the decision is made, not whether the pack declares one.
+- **Engine receipt:** pipestruct's `src/worker.mjs` (`runForeignWorker`, `readWorkerSpec`), the `worker: 1` wire in `spec/worker.md`, and the shipped `packs/public/pipe-python-rules` pack. `test/run.mjs` carries a foreign fixture both ways: a non-ES entry is one warning and no violations, while a missing entry still refuses.
+- **New page** `profiles/worker.md`, linked from SPEC section 3, `docs/profiles.md`, and the README profile list.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added: the `pipe` profile row, and a fifth family profile
