@@ -16,6 +16,14 @@ import { runCapped } from './run-capped.mjs'
 
 const LANES = ['public', 'local']
 
+// An ES module entry is the family default. A worker profile pack names a
+// host-native file instead (Python, PHP, a shell program), and Node cannot
+// import it. The extension is the linter's only portable signal: a non-ES
+// entry is reported as `entry-foreign` and never imported. The host owns the
+// child declaration and its own conformance; `--deep` must not pretend it ran
+// a program it cannot read.
+const ES_ENTRY = /\.(?:mjs|js|cjs)$/i
+
 // The wrong-argument lane (packstruct#13, #17): the packs ROOT is the
 // argument, but the natural first-time gestures - the `public/` dir itself
 // (that is exactly what the tree shows), one pack dir, the repo root - all
@@ -116,9 +124,14 @@ function manifestViolations(packDir, name) {
     if (!entryStat) {
       violations.push({ pack: name, norm: 'entry', message: `entry file "${m.entry}" does not exist - instant refusal at load time (the crashtest#16 class)` })
     } else if (!entryStat.isFile()) {
-      violations.push({ pack: name, norm: 'entry', message: `entry "${m.entry}" is not a file - an entry is an ES module (SPEC section 3)` })
-    } else if (entryEscapesViaLink(packDir, m.entry)) {
-      violations.push({ pack: name, norm: 'entry', message: `entry "${m.entry}" is a symlink resolving OUTSIDE the pack - the manifest path is contained, but the physical target is not (SPEC section 2)` })
+      violations.push({ pack: name, norm: 'entry', message: `entry "${m.entry}" is not a file - an entry is a file named by the manifest (SPEC section 3)` })
+    } else {
+      if (!ES_ENTRY.test(m.entry)) {
+        warnings.push({ pack: name, norm: 'entry-foreign', message: `entry "${m.entry}" is not an ES module - the worker profile owns its execution, and --deep does not import it` })
+      }
+      if (entryEscapesViaLink(packDir, m.entry)) {
+        violations.push({ pack: name, norm: 'entry', message: `entry "${m.entry}" is a symlink resolving OUTSIDE the pack - the manifest path is contained, but the physical target is not (SPEC section 2)` })
+      }
     }
   }
   // armedByKey: OPTIONAL string. Type-checked only - an EMPTY value is
@@ -469,6 +482,10 @@ export async function deepLintPacks(dir, opts = {}) {
       // Entry probe (packstruct#2 ask 1): import once, in-process.
       if (flagged.has('entry')) continue // missing/invalid/escaping entry: shallow already refused
       if (typeof m.entry !== 'string' || !existsSync(join(packDir, m.entry))) continue
+      // A worker entry is a host-native program, not a module. Shallow already
+      // carried the `entry-foreign` warning; importing it here would only
+      // report Node's extension error as if the pack were broken.
+      if (!ES_ENTRY.test(m.entry)) continue
       let report
       try {
         report = await childProbe(resolve(packDir, m.entry), timeoutMs, hostRoot)

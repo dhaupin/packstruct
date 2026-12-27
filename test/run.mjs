@@ -13,6 +13,7 @@ const GOOD = 'test/fixtures/good/packs'
 const BAD = 'test/fixtures/bad/packs'
 const DEEP_GOOD = 'test/fixtures/deep/good/packs'
 const DEEP_BAD = 'test/fixtures/deep/bad/packs'
+const DEEP_FOREIGN = 'test/fixtures/deep/foreign/packs'
 const LOCAL_GOOD = 'test/fixtures/local/good/packs'
 const LOCAL_BAD = 'test/fixtures/local/bad/packs'
 
@@ -51,6 +52,21 @@ if (deepGood.modulesProbed !== 1 || deepGood.idsCensused !== 5) {
   // + steps 'warm-up', 'strike' = 5 ids censused, 1 module probed.
   console.error(`FAIL deep good counts: probed=${deepGood.modulesProbed} ids=${deepGood.idsCensused}`); process.exit(1)
 }
+
+// --- deep mode, worker profile: a foreign entry is a warning, never an import ---
+mark('deep foreign: start')
+const deepForeign = await deepLintPacks(DEEP_FOREIGN)
+mark(`deep foreign: done (${deepForeign.warnings.length} warning(s))`)
+if (deepForeign.violations.length) {
+  console.error('FAIL a worker profile entry must not be an entry-import violation:', deepForeign.violations); process.exit(1)
+}
+if (deepForeign.modulesProbed !== 0 || deepForeign.idsCensused !== 0) {
+  console.error(`FAIL a foreign entry was probed: ${JSON.stringify(deepForeign)}`); process.exit(1)
+}
+if (!deepForeign.warnings.some(w => w.pack === 'pipe-python-worker' && w.norm === 'entry-foreign')) {
+  console.error(`FAIL the deep pass must name the foreign entry as a warning: ${JSON.stringify(deepForeign.warnings)}`); process.exit(1)
+}
+mark('deep foreign: assert done')
 
 // --- deep mode, bad side: exact norms expected, nothing more ---
 mark('deep bad: start')
@@ -127,6 +143,14 @@ mark('local lane: assert done')
 // silently running the wrong mode. ---
 mark('usage lanes: start')
 const cli = (args) => spawnSync(process.execPath, ['bin/cli.mjs', ...args], { encoding: 'utf8' })
+// --- the wire carries a foreign entry as a warning, and exit stays 0 ---
+mark('foreign wire: start')
+const foreignWire = cli(['lint', DEEP_FOREIGN, '--deep', '--json'])
+const foreignJson = JSON.parse(foreignWire.stdout)
+if (foreignWire.status !== 0 || foreignJson.modulesProbed !== 0 || foreignJson.violations.length !== 0 || !foreignJson.warnings.some(w => w.norm === 'entry-foreign')) {
+  console.error(`FAIL a foreign entry on the wire must be one warning, exit 0, no probe:\n${foreignWire.stdout}`); process.exit(1)
+}
+mark('foreign wire: assert done')
 const hintCases = [
   { args: ['lint', 'packs/public'], want: /public\/ directory itself/ },
   { args: ['lint', `${GOOD}/public/demo-pack`], want: /single pack/ },

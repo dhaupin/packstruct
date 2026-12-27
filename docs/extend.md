@@ -17,10 +17,13 @@ Once you can write a valid `pack.json` (see [Start here]({{ '/start' | relative_
 
 ## Step 1 - pick a profile
 
-A pack's entry is an ES module with a default export. What that default export **is** depends on the profile the **host** declares - a pack never changes its own semantics based on who loads it. Two profiles ship today.
+A pack's entry is a file named by the manifest. The family default is an ES module with a default export; the `worker` profile names a host-native program instead. What the entry **is** depends on the profile the **host** declares - a pack never changes its own semantics based on who loads it. Six profiles ship today.
 
 - **scenario** - the default export carries `name`, `description`, and an `attacks[]` array (kebab-case names, each with a `run` function or a `steps` chain). Hostile scenarios run against a transport; the host provides isolation and may use the `armedByKey` ceremony. Loaded by crashtest, vant, gistory, and prestruct.
 - **check** - the default export is `{ checks: [Check] }`: declarative, pure-reading verifiers over files. No transport, no network by default. Arming is config enumeration: being listed in the host's `packs:` config **is** the arm. Loaded by poststruct, govstruct, eyestruct, and monoforge.
+- **memory** and **sync** - the memstruct-bound record store and merge profiles, linked to the standard rather than restated.
+- **pipe** - one gateway decision over one event. `decide` returns a host-owned verdict and action, and the host owns pace, budget, rendering and receipts.
+- **worker** - `entry` names a host-native program or decision source, and the host declares the child process beside the manifest. `packstruct lint` warns `entry-foreign` and `--deep` does not import it.
 
 The module-shape contract is host-owned in full - see [Entry profiles]({{ '/profiles' | relative_url }}) for the detail.
 
@@ -46,7 +49,7 @@ npx packstruct lint packs/ --deep --against ./host-lib.mjs
 | id collides across packs | `id-collision` |
 | id collides with the host's library | `id-library-collision` |
 
-A hostile entry is killed on a timeout or an output cap and refused nameably; it is never run in the linter's own process.
+A hostile entry is killed on a timeout or an output cap and refused nameably; it is never run in the linter's own process. A non-ES entry is the `worker` profile: the shallow pass carries the advisory `entry-foreign` warning, the deep pass leaves execution to the host, and the child's own conformance is the host's to grade.
 
 ## Step 3 - prove a loader honors the spec
 

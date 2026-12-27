@@ -1,19 +1,19 @@
 ---
 title: "Entry profiles"
-description: "The declared entry profiles: scenario (crashtest), check (poststruct), the memstruct-bound memory (vant) and sync (gistory) profiles, and pipe (pipestruct). One manifest surface, five execution contracts - the host declares which profile it loads."
+description: "The declared entry profiles: scenario (crashtest), check (poststruct), the memstruct-bound memory (vant) and sync (gistory) profiles, pipe (pipestruct) and worker (a host-native entry in another runtime). One manifest surface, six execution contracts - the host declares which profile it loads."
 author: "Creadev.org"
 lang: "en"
 date: 2026-10-24
-last_modified_at: 2026-12-17
+last_modified_at: 2026-12-27
 nav_order: 4
 layout: default
-version: 1.1.0
+version: 1.4.0
 permalink: profiles
 ---
 
 # Entry profiles
 
-An entry is an ES module with a default export. The manifest/dir/entry surface never forks between hosts; execution semantics are declared as **profiles**, and a pack never changes its own semantics based on the host. The spec declares the five family profiles; a host may extend with an app-namespaced sixth.
+An entry is a file named by the manifest. The family default is an ES module with a default export; the `worker` profile names a host-native program instead. The manifest/dir/entry surface never forks between hosts; execution semantics are declared as **profiles**, and a pack never changes its own semantics based on the host. The spec declares the six family profiles; a host may extend with an app-namespaced seventh.
 
 ## Scenario profile - crashtest
 
@@ -37,9 +37,13 @@ Default export = `{ merge(local, remote) }`: a pure reconciliation of two memstr
 
 Default export carries `id`, `title`, `properties`, `appliesTo(event)` and `decide({ event })`: one gateway decision over one event. `decide` returns a decision - a verdict and an action from the **host's** vocabularies - or refuses with a named code. It never returns nothing, and it never performs the I/O it decides about, because the host owns the pace, the budget, the rendering and the receipt. Hooks are declared in the manifest by export name, and a declared hook the module does not export refuses at load. The engine receipt is pipestruct's loader (`src/packs.mjs`).
 
+## Worker profile - pipestruct
+
+`entry` names a host-native program or decision source rather than an ES module, and the host declares the child process beside the manifest (`worker.json` in pipestruct). The entry stays required and stays inside the pack. `packstruct lint` reports a non-ES entry as the advisory warning `entry-foreign`; `--deep` does not import it or census its ids, because the linter cannot run another runtime. The child declaration, the wire, the process boundary and the receipt are host-owned. The engine receipt is pipestruct's `src/worker.mjs` and its shipped `pipe-python-rules` pack.
+
 ## The one-address rule
 
-The canonical profile pages live with the spec, not the hosts: [`profiles/scenario.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/scenario.md), [`profiles/check.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/check.md), [`profiles/memory.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/memory.md), [`profiles/sync.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/sync.md) and [`profiles/pipe.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/pipe.md) in the repo. The scenario page LINKS to crashtest's reference, and the memory and sync pages LINK to memstruct, rather than copying either - so a host-side or standard-side edit can never quietly fork from the spec's copy of it.
+The canonical profile pages live with the spec, not the hosts: [`profiles/scenario.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/scenario.md), [`profiles/check.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/check.md), [`profiles/memory.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/memory.md), [`profiles/sync.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/sync.md), [`profiles/pipe.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/pipe.md) and [`profiles/worker.md`](https://github.com/dhaupin/packstruct/blob/main/profiles/worker.md) in the repo. The scenario page LINKS to crashtest's reference, and the memory and sync pages LINK to memstruct, rather than copying either - so a host-side or standard-side edit can never quietly fork from the spec's copy of it.
 
 <div class="crosslinks">
 <p><strong>More in these docs:</strong>
