@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-27
+
 ### Added: the `pipe` profile row, and a fifth family profile
 
 - **SPEC v1.4.0, row 10: the `pipe` profile.** A pipe pack is one gateway decision over one event: `{ id, title, properties, appliesTo(event), decide({ event }) }`. `decide` returns a decision carrying a verdict and an action from the HOST's two vocabularies, or refuses with a named code. It never returns nothing and never performs the I/O it decides about, because the host owns pace, budget, rendering and receipts. Two load-time rules travel with the shape: the entry's `id` MUST equal the manifest `name`, and a hook declared in `manifest.hooks` MUST be exported under that name.
